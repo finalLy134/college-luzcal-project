@@ -34,7 +34,7 @@ public class UserController {
 
     @GetMapping("/availability")
     public boolean isUsernameAvailable(@RequestParam @NotBlank String username) {
-        return userService.isUsernameTaken(username);
+        return !userService.isUsernameTaken(username);
     }
 
 }

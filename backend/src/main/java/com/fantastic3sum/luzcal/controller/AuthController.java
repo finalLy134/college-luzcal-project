@@ -1,5 +1,8 @@
 package com.fantastic3sum.luzcal.controller;
 
+import java.util.Map;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -25,6 +28,12 @@ import lombok.RequiredArgsConstructor;
 public class AuthController {
 
     private final AuthService authService;
+
+    private final ObjectProvider<ClientRegistrationRepository> clients;
+    @GetMapping("/options")
+    public Map<String, Boolean> options() {
+        return Map.of("google", clients.getIfAvailable() != null);
+    }
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(

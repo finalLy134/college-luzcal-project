@@ -28,6 +28,9 @@ public class Group {
     @Column(nullable = false, length = 50)
     private String name;
 
+    @Column(unique = true, length = 36)
+    private String inviteCode;
+
     @Column(nullable = false, length = 255)
     private String description;
 

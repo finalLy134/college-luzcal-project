@@ -34,6 +34,8 @@ public class UserService {
             );
         }
 
+        if (authentication.getPrincipal() instanceof org.springframework.security.oauth2.core.oidc.user.OidcUser identity)
+            return userRepository.findByGoogleId(identity.getSubject()).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         Long userId = Long.valueOf(authentication.getName());
 
         User user = userRepository.findById(userId)
@@ -56,7 +58,7 @@ public class UserService {
     public UserResponse updateCurrentUser(UserUpdateRequest request) {
         User user = getAuthenticatedUser();
 
-        if (isUsernameTaken(request.username())) {
+        if (request.username() != null && !request.username().equalsIgnoreCase(user.getUsername()) && isUsernameTaken(request.username())) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Username already taken"
@@ -64,7 +66,7 @@ public class UserService {
         }
 
         Optional.ofNullable(request.username())
-            .ifPresent(user::setUsername);
+            .map(value -> value.trim().toLowerCase(Locale.ROOT)).ifPresent(user::setUsername);
 
         Optional.ofNullable(request.firstName())
             .ifPresent(user::setFirstName);

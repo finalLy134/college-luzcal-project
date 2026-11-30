@@ -74,21 +74,21 @@ public class AuthService {
     }
 
     public UserResponse register(RegisterRequest request) {
-        if (userRepository.existsByUsername(request.username()))
+        if (userRepository.existsByUsername(request.username().trim().toLowerCase(Locale.ROOT)))
             throw new UserAlreadyExistsException("User with that username already exists");
 
-        if (userRepository.existsByEmail(request.email()))
+        if (userRepository.existsByEmail(request.email().trim().toLowerCase(Locale.ROOT)))
             throw new UserAlreadyExistsException("User with that email already exists");
 
         String passwordHash = passwordEncoder.encode(request.password());
         
         User newUser = new User();
 
-        newUser.setUsername(request.username());
+        newUser.setUsername(request.username().trim().toLowerCase(Locale.ROOT));
         newUser.setPasswordHash(passwordHash);
         newUser.setFirstName(request.firstName());
         newUser.setLastName(request.lastName());
-        newUser.setEmail(request.email());
+        newUser.setEmail(request.email().trim().toLowerCase(Locale.ROOT));
 
         userRepository.save(newUser);
 

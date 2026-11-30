@@ -51,4 +51,6 @@ public class GroupMember {
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant joinedAt;
+
+    private Instant leftAt;
 }

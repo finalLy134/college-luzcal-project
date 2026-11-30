@@ -2,11 +2,14 @@
 package com.fantastic3sum.luzcal.config;
 
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
+import com.fantastic3sum.luzcal.service.GoogleAccounts;
+import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -58,6 +61,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
+            GoogleAccounts google,
+            ObjectProvider<ClientRegistrationRepository> clients,
             SecurityContextRepository securityContextRepository,
             CsrfTokenRepository csrfTokenRepository
     ) throws Exception {
@@ -85,6 +90,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/auth/csrf",
+                    "/api/auth/options",
                     "/api/users/availability"
                 ).permitAll()
 
@@ -99,10 +105,6 @@ public class SecurityConfig {
             // We handle username/password login ourselves
             .formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
-
-            // Google handles its own OAuth2 login flow
-            .oauth2Login(Customizer.withDefaults())
-
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(
                     (request, response, exception) ->
@@ -121,6 +123,14 @@ public class SecurityConfig {
                 )
             );
 
+        if (clients.getIfAvailable() != null) {
+            OidcUserService delegate = new OidcUserService();
+            http.oauth2Login(login -> login.userInfoEndpoint(info -> info.oidcUserService(request -> {
+                var identity = delegate.loadUser(request);
+                google.registerIdentity(identity);
+                return identity;
+            })).defaultSuccessUrl("/", true).failureUrl("/?signin=failed"));
+        }
         return http.build();
     }
 }

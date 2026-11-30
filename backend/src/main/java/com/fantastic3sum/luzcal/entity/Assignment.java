@@ -3,7 +3,7 @@ package com.fantastic3sum.luzcal.entity;
 
 import java.time.Instant;
 
-import org.hibernate.annotations.CreationTimestamp;
+
 
 import com.fantastic3sum.luzcal.enums.ConfirmationStatus;
 
@@ -53,9 +53,11 @@ public class Assignment {
     @Column(nullable = false)
     private ConfirmationStatus confirmationStatus = ConfirmationStatus.PENDING;
 
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
-    private Instant assignedAt;
+
+    @Column(nullable = false)
+    private Instant assignedAt = Instant.now();
 
     private Instant confirmedAt;
+
+    private Instant reminderSentAt;
 }
