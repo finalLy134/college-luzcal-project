@@ -138,7 +138,6 @@ export default function Auth({
           </p>
           {registered && <small>{t("Account created.", "החשבון נוצר.")}</small>}
         </section>
-
       </main>
     </div>
   );

@@ -5,15 +5,24 @@ export default function ItemForm({ item, day, people, self, t, save, busy }) {
   const start = new Date(day);
   start.setHours(9, 0, 0, 0);
   const now = new Date();
-  if (start.toDateString() === now.toDateString() && start.getTime() <= now.getTime()+3600000) {
+  if (
+    start.toDateString() === now.toDateString() &&
+    start.getTime() <= now.getTime() + 3600000
+  ) {
     start.setTime(now.getTime());
-    start.setHours(now.getHours()+2,0,0,0);
+    start.setHours(now.getHours() + 2, 0, 0, 0);
   }
   const [members, setMembers] = useState(
-    item ? item.seats.map((s) => s.member).filter(id=>people.some(p=>p.id===id)) : [self.id],
+    item
+      ? item.seats
+          .map((s) => s.member)
+          .filter((id) => people.some((p) => p.id === id))
+      : [self.id],
   );
   const [lead, setLead] = useState(
-    item?.seats.find((s) => s.lead && members.includes(s.member))?.member || members[0] || "",
+    item?.seats.find((s) => s.lead && members.includes(s.member))?.member ||
+      members[0] ||
+      "",
   );
   const [from, setFrom] = useState(
     stamp(item ? new Date(item.startAt) : start),

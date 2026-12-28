@@ -60,3 +60,7 @@ Set `LUZCAL_GOOGLE_CLIENT_ID` and `LUZCAL_GOOGLE_CLIENT_SECRET` and include the 
 ## Verification
 
 Run `.\mvnw.cmd test` from `backend`. Tests use an isolated in-memory database and include two members racing to accept a single assignment. Run `npm run lint` and `npm run build` from `frontend`.
+
+## Backend architecture
+
+See the [Hebrew architecture guide](docs/architecture-he.md) for service responsibilities, repository dependencies, API routes and requirement traceability. The [lecturer guide](docs/LuzCal-guide.pdf) includes the database diagram, API list, permissions, SQL and traceability table.

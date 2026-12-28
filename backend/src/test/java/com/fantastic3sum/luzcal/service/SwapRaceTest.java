@@ -19,7 +19,10 @@ import org.springframework.web.server.ResponseStatusException;
 @SpringBootTest
 @ActiveProfiles("test")
 class SwapRaceTest {
-  @Autowired Workspace workspace;
+  @Autowired TeamService teams;
+  @Autowired ItemService items;
+  @Autowired SwapService swaps;
+  @Autowired WorkspaceQueryService workspace;
   @Autowired AuthService auth;
 
   private long account(String name) {
@@ -40,15 +43,15 @@ class SwapRaceTest {
     long owner = account("owner"), first = account("first"), second = account("second");
     try {
       signIn(owner);
-      long team = workspace.create(new Workspace.TeamInput("Studio", ""));
+      long team = teams.create(new WorkspaceDtos.TeamInput("Studio", ""));
       var initial = workspace.view();
       String code = initial.teams().getFirst().inviteCode();
       long lead = initial.members().getFirst().id();
       Instant start = Instant.now().plusSeconds(7200);
-      workspace.save(
+      items.save(
           team,
           null,
-          new Workspace.ItemInput(
+          new WorkspaceDtos.ItemInput(
               "Review",
               "",
               "Studio",
@@ -58,11 +61,11 @@ class SwapRaceTest {
               Set.of(lead),
               lead,
               null));
-      workspace.offer(team, workspace.view().items().getFirst().seats().getFirst().id());
+      swaps.offer(team, workspace.view().items().getFirst().seats().getFirst().id());
       long offer = workspace.view().swaps().getFirst().id();
       for (long user : List.of(first, second)) {
         signIn(user);
-        workspace.join(code);
+        teams.join(code);
       }
       var gate = new CyclicBarrier(2);
       try (var pool = Executors.newFixedThreadPool(2)) {
@@ -75,7 +78,7 @@ class SwapRaceTest {
                               signIn(user);
                               try {
                                 gate.await(5, TimeUnit.SECONDS);
-                                workspace.accept(team, offer);
+                                swaps.accept(team, offer);
                                 return 200;
                               } catch (ResponseStatusException ex) {
                                 return ex.getStatusCode().value();

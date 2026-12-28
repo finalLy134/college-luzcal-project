@@ -1,6 +1,6 @@
 package com.fantastic3sum.luzcal.service;
 
-import jakarta.persistence.EntityManager;
+import com.fantastic3sum.luzcal.repository.GroupMemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.*;
 import org.springframework.stereotype.Component;
@@ -9,12 +9,11 @@ import org.springframework.stereotype.Component;
 @EnableScheduling
 @RequiredArgsConstructor
 public class ScheduleClock {
-  private final Workspace workspace;
-  private final EntityManager db;
+  private final SchedulingService scheduling;
+  private final GroupMemberRepository members;
 
   @Scheduled(fixedDelay = 10000)
   public void update() {
-    for (long team : db.createQuery("select m.group.id from GroupMember m where m.role=OWNER and m.leftAt is null", Long.class).getResultList())
-      workspace.tick(team);
+    for (long team : members.ownedGroupIds()) scheduling.tick(team);
   }
 }
